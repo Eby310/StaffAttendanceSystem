@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Attendance System</title>
+
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <!-- ========== HEADER ========== -->
+  <header class="dashboard-header">
+    <div>
+      <h1 class="header-title">Attendance</h1>
+      <p class="header-company" style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted);">Company Name</p>
+    </div>
+    <div class="header-nav">
+      <button type="button" id="theme-toggle" class="btn btn--secondary">Light Mode</button>
+      <a href="../" class="btn btn--secondary">Staff View →</a>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTAINER ========== -->
+  <div class="dashboard-container">
+    <!-- Desktop Sidebar Nav -->
+    <nav class="dashboard-nav">
+      <button class="nav-btn active" data-tab="overview">Overview</button>
+      <button class="nav-btn" data-tab="attendance">Attendance</button>
+      <button class="nav-btn" data-tab="staff">Staff</button>
+      <button class="nav-btn" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <div class="dashboard-nav-mobile">
+      <div class="mobile-nav-buttons">
+        <button class="mobile-nav-btn active" data-tab="overview">Overview</button>
+        <button class="mobile-nav-btn" data-tab="attendance">Attendance</button>
+        <button class="mobile-nav-btn" data-tab="staff">Staff</button>
+        <button class="mobile-nav-btn" data-tab="settings">Settings</button>
+      </div>
+    </div>
+
+    <!-- Content Area -->
+    <main class="dashboard-content">
+      <!-- ========== OVERVIEW TAB ========== -->
+      <div class="tab-content active" id="tab-overview">
+        <h2>Overview</h2>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-card__label">Total Staff</div>
+            <div class="summary-card__value" id="total-staff">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Present Today</div>
+            <div class="summary-card__value" id="present-today">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Late Today</div>
+            <div class="summary-card__value" id="late-today">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card__label">Absent Today</div>
+            <div class="summary-card__value" id="absent-today">0</div>
+          </div>
+        </div>
+
+        <!-- 7-Day Trend Chart -->
+        <div class="chart-container">
+          <h3 class="chart-title">7-Day Attendance Trend</h3>
+          <div class="bar-chart" id="seven-day-chart"></div>
+        </div>
+
+        <!-- Today's List -->
+        <div class="table-wrapper">
+          <h3 style="padding: 1.5rem 1.5rem 0 1.5rem; margin: 0;">Today's Attendance</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Check-In Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="todays-list-tbody">
+              <tr>
+                <td colspan="3" style="text-align: center; color: var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========== ATTENDANCE TAB ========== -->
+      <div class="tab-content" id="tab-attendance">
+        <h2>Attendance Records</h2>
+
+        <!-- Filters -->
+        <div class="table-wrapper">
+          <div class="table-controls">
+            <select id="date-range-filter" class="filter-select">
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" id="custom-start-date" class="filter-input" placeholder="Start Date" style="display: none;">
+            <input type="date" id="custom-end-date" class="filter-input" placeholder="End Date" style="display: none;">
+            <input type="text" id="search-filter" class="filter-input" placeholder="Search by staff name...">
+            <button class="btn btn-export" id="btn-export-csv">Export CSV</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Hours Worked</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination" id="pagination-attendance"></div>
+        </div>
+      </div>
+
+      <!-- ========== STAFF TAB ========== -->
+      <div class="tab-content" id="tab-staff">
+        <h2>Staff Management</h2>
+
+        <button class="btn" id="btn-add-staff" style="margin-bottom: 1.5rem;">+ Add Staff</button>
+
+        <!-- Add Staff Form -->
+        <div class="add-staff-form hidden" id="add-staff-form">
+          <div class="form-group">
+            <label for="staff-name">Full Name *</label>
+            <input type="text" id="staff-name" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="staff-id">Staff ID (auto-generated if left blank)</label>
+              <input type="text" id="staff-id">
+            </div>
+            <div class="form-group">
+              <label for="staff-department">Department</label>
+              <input type="text" id="staff-department" placeholder="e.g., Operations">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--secondary" onclick="document.getElementById('add-staff-form').classList.add('hidden')">Cancel</button>
+            <button class="btn" id="btn-save-staff">Save Staff</button>
+          </div>
+        </div>
+
+        <!-- Staff Table -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Staff ID</th>
+                <th>Department</th>
+                <th>Date Added</th>
+                <th>This Month</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staff-tbody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========== SETTINGS TAB ========== -->
+      <div class="tab-content" id="tab-settings">
+        <h2>Settings</h2>
+
+        <!-- Company Settings -->
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3 class="settings-section__title">Company Information</h3>
+            <div class="form-group">
+              <label for="settings-company">Company Name</label>
+              <input type="text" id="settings-company">
+            </div>
+          </div>
+
+          <!-- Late Threshold -->
+          <div class="settings-section">
+            <h3 class="settings-section__title">Late Arrival Threshold</h3>
+            <div class="settings-row">
+              <div class="form-group" style="flex: 1;">
+                <label for="settings-late-hour">Hour</label>
+                <input type="number" id="settings-late-hour" min="0" max="23" value="09">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="settings-late-min">Minute</label>
+                <input type="number" id="settings-late-min" min="0" max="59" value="00">
+              </div>
+            </div>
+          </div>
+
+          <!-- PIN Management -->
+          <div class="settings-section">
+            <h3 class="settings-section__title">Change Admin PIN</h3>
+            <div class="form-group">
+              <label for="current-pin">Current PIN</label>
+              <input type="password" id="current-pin" placeholder="Enter current PIN" maxlength="4">
+            </div>
+            <div class="form-group">
+              <label for="new-pin">New PIN</label>
+              <input type="password" id="new-pin" placeholder="Enter new PIN" maxlength="4">
+            </div>
+            <div class="form-group">
+              <label for="confirm-pin">Confirm New PIN</label>
+              <input type="password" id="confirm-pin" placeholder="Confirm new PIN" maxlength="4">
+            </div>
+            <button class="btn btn--secondary" id="btn-change-pin">Change PIN</button>
+          </div>
+
+          <!-- Data Management -->
+          <div class="settings-section">
+            <h3 class="settings-section__title">Data Management</h3>
+            <button class="btn btn--danger" style="width: 100%; margin-bottom: 0.5rem;" id="btn-clear-data">Clear All Attendance Data</button>
+            <button class="btn btn--secondary" style="width: 100%;" id="btn-seed-demo">Re-seed Demo Data</button>
+          </div>
+
+          <!-- Save Settings -->
+          <div class="settings-section">
+            <button class="btn" style="width: 100%; margin-bottom: 0.5rem;" id="btn-save-settings">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Password Protection Modal -->
+  <div id="login-modal" class="modal-overlay" style="display: flex;">
+    <div class="modal">
+      <h2 class="modal__title">Admin Login</h2>
+      <div class="modal__text">Enter the admin PIN to access the dashboard.</div>
+      <input type="password" id="login-pin" placeholder="4-digit PIN" maxlength="4" style="width: 100%; margin-bottom: 1.5rem; text-align: center; font-size: 1.25rem; letter-spacing: 0.1em;">
+      <div class="modal__buttons">
+        <button class="btn" id="btn-login">Login</button>
+      </div>
+      <div id="login-error" style="color: var(--color-absent); margin-top: 1rem; font-size: 0.875rem; text-align: center;"></div>
+    </div>
+  </div>
+
+  <script src="../assets/js/db.js"></script>
+  <script src="../assets/js/export.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+
+  <script>
+    // ========== LOGIN PROTECTION ==========
+    (function() {
+      const loginModal = document.getElementById('login-modal');
+      const loginPin = document.getElementById('login-pin');
+      const btnLogin = document.getElementById('btn-login');
+      const loginError = document.getElementById('login-error');
+      const dashboard = document.querySelector('.dashboard-container');
+
+      // Check if already logged in
+      const isLoggedIn = sessionStorage.getItem('admin_logged_in');
+      if (isLoggedIn) {
+        loginModal.style.display = 'none';
+        dashboard.style.display = 'flex';
+      }
+
+      btnLogin.addEventListener('click', function() {
+        const pin = loginPin.value;
+        const settings = DB.getSettings();
+
+        if (pin === settings.adminPin) {
+          sessionStorage.setItem('admin_logged_in', 'true');
+          loginModal.style.display = 'none';
+          dashboard.style.display = 'flex';
+        } else {
+          loginError.textContent = 'Incorrect PIN. Try again.';
+          loginPin.value = '';
+          loginPin.focus();
+          setTimeout(() => {
+            loginError.textContent = '';
+          }, 3000);
+        }
+      });
+
+      loginPin.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          btnLogin.click();
+        }
+      });
+
+      // Focus on PIN input for better UX
+      setTimeout(() => loginPin.focus(), 100);
+
+      // Handle custom date range visibility
+      const dateRangeFilter = document.getElementById('date-range-filter');
+      const customStartDate = document.getElementById('custom-start-date');
+      const customEndDate = document.getElementById('custom-end-date');
+
+      dateRangeFilter.addEventListener('change', function() {
+        if (this.value === 'custom') {
+          customStartDate.style.display = 'block';
+          customEndDate.style.display = 'block';
+        } else {
+          customStartDate.style.display = 'none';
+          customEndDate.style.display = 'none';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
